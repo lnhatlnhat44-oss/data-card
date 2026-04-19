@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ví Điện Tử Nạp Tiền</title>
+
+<style>
+body{
+  margin:0;
+  font-family:Arial;
+  background:#f5f7fb;
+}
+
+header{
+  background:linear-gradient(135deg,#00c6ff,#0072ff);
+  color:white;
+  text-align:center;
+  padding:25px;
+}
+
+.container{
+  max-width:1000px;
+  margin:auto;
+  padding:20px;
+}
+
+.wallet{
+  background:white;
+  padding:15px;
+  border-radius:10px;
+  text-align:center;
+  font-weight:bold;
+  margin-bottom:20px;
+}
+
+.packages{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(180px,1fr));
+  gap:15px;
+}
+
+.card{
+  background:white;
+  padding:20px;
+  border-radius:12px;
+  text-align:center;
+  box-shadow:0 4px 10px rgba(0,0,0,0.1);
+}
+
+.card button{
+  margin-top:10px;
+  padding:10px;
+  border:none;
+  background:#0072ff;
+  color:white;
+  border-radius:6px;
+  cursor:pointer;
+}
+
+.qr{
+  display:none;
+  text-align:center;
+  margin-top:20px;
+  background:white;
+  padding:20px;
+  border-radius:10px;
+}
+
+.status{
+  margin-top:10px;
+  color:blue;
+  font-weight:bold;
+}
+
+.popup{
+  position:fixed;
+  top:0;
+  left:0;
+  right:0;
+  bottom:0;
+  background:rgba(0,0,0,0.5);
+  display:none;
+  justify-content:center;
+  align-items:center;
+}
+
+.popup-content{
+  background:white;
+  padding:20px;
+  border-radius:10px;
+  text-align:center;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <h1>Ví Điện Tử Nạp Tiền</h1>
+  <p>Nạp nhanh - Tự động - An toàn</p>
+</header>
+
+<div class="container">
+
+  <!-- ví -->
+  <div class="wallet">
+    💰 Số dư: <span id="balance">0</span>đ
+  </div>
+
+  <!-- gói -->
+  <div class="packages">
+
+    <div class="card">
+      <h3>20.000đ</h3>
+      <button onclick="selectPack(20000)">Nạp ngay</button>
+    </div>
+
+    <div class="card">
+      <h3>50.000đ</h3>
+      <button onclick="selectPack(50000)">Nạp ngay</button>
+    </div>
+
+    <div class="card">
+      <h3>100.000đ</h3>
+      <button onclick="selectPack(100000)">Nạp ngay</button>
+    </div>
+
+    <div class="card">
+      <h3>200.000đ</h3>
+      <button onclick="selectPack(200000)">Nạp ngay</button>
+    </div>
+
+    <div class="card">
+      <h3>500.000đ</h3>
+      <button onclick="selectPack(500000)">Nạp ngay</button>
+    </div>
+
+  </div>
+
+  <!-- QR -->
+  <div class="qr" id="qrBox">
+    <p>📲 Quét QR để chuyển khoản</p>
+
+    <img id="qrImg" width="200">
+
+    <div class="status" id="status">
+      ⏳ Đang tạo giao dịch...
+    </div>
+  </div>
+
+</div>
+
+<!-- popup -->
+<div class="popup" id="popup">
+  <div class="popup-content">
+    <h3 id="popupText"></h3>
+    <button onclick="closePopup()">OK</button>
+  </div>
+</div>
+
+<script>
+
+let balance = 0;
+let amount = 0;
+
+function update(){
+  document.getElementById("balance").innerText = balance;
+}
+
+function selectPack(money){
+  amount = money;
+
+  document.getElementById("qrBox").style.display = "block";
+
+  document.getElementById("qrImg").src =
+  `https://img.vietqr.io/image/MB-0941639570-compact.png?amount=${money}&addInfo=NAP${money}`;
+
+  document.getElementById("status").innerText = "📲 Chờ chuyển khoản...";
+
+  // bước 2
+  setTimeout(()=>{
+    document.getElementById("status").innerText = "⏱ Đang xác nhận giao dịch...";
+  },2000);
+
+  // bước 3: sau 60s cộng tiền
+  setTimeout(()=>{
+    balance += amount;
+    update();
+
+    document.getElementById("status").innerText = "✅ Thành công";
+
+    showPopup("Nạp tiền thành công +"+amount+"đ");
+  },60000);
+}
+
+function showPopup(text){
+  document.getElementById("popupText").innerText = text;
+  document.getElementById("popup").style.display = "flex";
+}
+
+function closePopup(){
+  document.getElementById("popup").style.display = "none";
+}
+
+update();
+
+</script>
+
+</body>
+</html>
